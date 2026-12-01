@@ -30,6 +30,25 @@ function visible(){return baseline.pages.filter(p=>(filter==='all'||(filter==='c
 
 function displayText(p,key){const c=choice(p,key),f=p.fields[key];if(!f)return '';if(!f.applicable)return f.original;if(c.status==='original')return f.original;if(c.editedTouched||c.status==='edited')return c.edited;return f.proposed;}
 
+function hasEditedDraft(field) {
+ return field.editedTouched || field.status === 'edited';
+}
+
+function replaceEditedDraft(field) {
+ if (hasEditedDraft(field)) field.replacedDraft = field.edited;
+ field.edited = '';
+ field.editedTouched = false;
+}
+
+function restoreEditedDraft(field) {
+ field.edited = field.replacedDraft;
+ field.editedTouched = true;
+ field.status = 'pending';
+ field.explicitPending = true;
+ field.updatedAt = new Date().toISOString();
+ delete field.replacedDraft;
+}
+
 function sidebar(){
  const pages=baseline.pages,completed=pages.filter(pageDone).length,list=visible();
  $('progress').innerHTML=`<strong>${completed} / ${pages.length}</strong> pages decided<small>${pages.length-completed} pending · ${pages.filter(p=>state.pages[p.id]?.skipped).length} skipped for later</small>`;
@@ -123,7 +142,40 @@ const input=div.querySelector('textarea');input.value=c.editedTouched?c.edited:f
 
  input.oninput=()=>{hideMessage();localDecision(p).skipped=false;const v=localField(p,key);if(v.status!=='pending'){v.previousDecision=v.status;v.status='pending';v.explicitPending=false;}v.edited=input.value;v.editedTouched=true;v.updatedAt=new Date().toISOString();previewMode='draft';div.querySelector('.width').innerHTML=widthInfo(key,input.value);div.querySelector('.fieldTop span').textContent='Pending · edited draft';previews();schedule();};
 
- for(const [status,text]of [['proposed','Accept proposed'],['original',f.original?'Keep original':'Keep original empty'],['edited','Accept with changes'],['pending','Undo decision']]){const b=document.createElement('button');b.textContent=text;b.className=c.status===status&&status!=='pending'?'active':'';b.onclick=async()=>{const v=localField(p,key);if(status==='edited'){if(!input.value.trim())return message('Enter edited text, or choose Keep original empty if the original is empty.');v.edited=input.value;v.editedTouched=true;}if(status==='proposed'){v.edited='';v.editedTouched=false;}v.status=status;v.explicitPending=status==='pending';v.updatedAt=new Date().toISOString();render();await save();};div.querySelector('.actions').append(b);}$(key==='title'||key==='meta'?'searchFields':'pageFields').append(div);}
+ const actions=div.querySelector('.actions');
+ for(const [status,text]of [['proposed','Accept proposed'],['original',f.original?'Keep original':'Keep original empty'],['edited','Accept with changes'],['pending','Undo decision']]){
+   const button=document.createElement('button');
+   const updateLabel=()=>{button.textContent=status==='proposed'&&hasEditedDraft(choice(p,key))?'Accept proposed and replace draft':text;};
+   updateLabel();
+   if(status==='proposed')input.addEventListener('input',updateLabel);
+   button.className=c.status===status&&status!=='pending'?'active':'';
+   button.onclick=async()=>{
+     if(status==='edited'&&!input.value.trim())return message('Enter edited text, or choose Keep original empty if the original is empty.');
+     const field=localField(p,key);
+     if(status==='edited'){field.edited=input.value;field.editedTouched=true;}
+     if(status==='proposed')replaceEditedDraft(field);
+     field.status=status;
+     field.explicitPending=status==='pending';
+     field.updatedAt=new Date().toISOString();
+     render();
+     await save();
+   };
+   actions.append(button);
+ }
+ if(typeof c.replacedDraft==='string'){
+   const restore=document.createElement('button');
+   restore.textContent='Restore previous draft';
+   restore.onclick=async()=>{
+     const field=localField(p,key);
+     if(hasEditedDraft(field)&&!window.confirm('Replace your current edit with the previous draft?'))return;
+     restoreEditedDraft(field);
+     localDecision(p).skipped=false;
+     render();
+     await save();
+   };
+   actions.append(restore);
+ }
+ $(key==='title'||key==='meta'?'searchFields':'pageFields').append(div);}
 
  $('notes').value=state.pages[p.id]?.note??'';$('notes').disabled=!p.reviewable;for(const id of ['saveNext','acceptAll'])$(id).disabled=!p.reviewable;previews();loadContext(p);sidebar();position();}
 

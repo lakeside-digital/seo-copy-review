@@ -201,6 +201,8 @@ class Store:
                 for flag in ('editedTouched', 'explicitPending'):
                     if flag in choice and type(choice[flag]) is not bool:
                         raise ValueError('Invalid draft flag.')
+                if 'replacedDraft' in choice and (not isinstance(choice['replacedDraft'], str) or len(choice['replacedDraft']) > 5000):
+                    raise ValueError('Invalid previous draft.')
                 if choice['status'] == 'edited' and not choice.get('edited', '').strip():
                     raise ValueError('Approve an empty value by keeping an explicitly empty original.')
                 if choice['status'] == 'proposed' and not self.pages[pid]['fields'][key]['proposed'].strip():

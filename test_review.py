@@ -45,6 +45,17 @@ class ReviewTests(unittest.TestCase):
             self.save({}, expectedRevision=0)
         self.assertEqual(1, self.store.read()['revision'])
 
+    def test_replaced_draft_persists_without_changing_approved_copy(self):
+        draft = 'The previous draft'
+        saved = self.save({'h1': {'status': 'proposed', 'replacedDraft': draft}})
+        resumed = Store(self.store.directory, self.baseline).read()
+        self.assertEqual(saved, resumed)
+        self.assertEqual(draft, resumed['pages']['HG001']['fields']['h1']['replacedDraft'])
+        output = list(csv.DictReader(io.StringIO(export_csv(self.baseline, resumed).decode('utf-8-sig'))))
+        self.assertEqual(self.baseline['pages'][0]['fields']['h1']['proposed'], output[0]['approved_copy'])
+        with self.assertRaises(ValueError):
+            self.save({'h1': {'status': 'proposed', 'replacedDraft': 123}})
+
     def test_backup_restore_and_validation(self):
         backup = self.save({'h1': {'status': 'original'}})
         self.save({'h1': {'status': 'proposed'}})

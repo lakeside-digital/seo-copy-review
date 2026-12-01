@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Warn when accepting a proposal will replace an edit, and let reviewers restore the previous draft after reloading.
+
 ## 0.1.1 — 18 November 2026
 
 - Fixed filtered queue advancement, skipped-page handling and overlapping navigation.

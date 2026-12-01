@@ -81,7 +81,7 @@ The shared reference image and branding provide an illustrative layout. They do 
 
 ## Review and hand off
 
-- **Accept proposed:** approve the spreadsheet recommendation. This deliberately replaces an edited draft for that field.
+- **Accept proposed:** approve the spreadsheet recommendation. If an edit exists, the label says **Accept proposed and replace draft**. The tool saves the replaced wording so **Restore previous draft** can bring it back as a pending edit, including after a reload.
 - **Keep original:** approve the original value, including an explicitly empty original.
 - **Accept with changes:** approve your edited wording.
 - **Undo decision:** return to pending and retain the draft.
