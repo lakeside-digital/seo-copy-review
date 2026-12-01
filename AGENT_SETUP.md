@@ -18,3 +18,5 @@ Use this brief with an agent that can read local spreadsheets, edit files and ru
 8. Verify visual layout at desktop and narrow widths. Confirm actual supplied fields, all-page navigation and export coverage. Report checks actually run.
 
 The public app is a review stage. It does not perform keyword research, write recommendations, fetch pages, change the CMS or imply that pending copy is approved.
+
+When the user authorises copywriting, do not use em dashes in new or revised H1s, page titles or meta descriptions. Rephrase with punctuation that fits the sentence. Check the final implementation copy for em dashes carried over from existing wording, while preserving the original text used for Before and respecting saved decisions.

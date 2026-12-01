@@ -39,6 +39,8 @@ Both examples use fictional businesses and sample copy. Each has its own review 
 
 ## Use your own spreadsheet
 
+When preparing new or revised SEO copy, avoid em dashes in headings, titles and meta descriptions. Check the final implementation copy for any that carried over.
+
 Make a separate, values-only review sheet using the column names in [example.csv](example.csv). You can supply an `.xlsx` file (the first worksheet is read) or a UTF-8 `.csv`. Formula cells are rejected so cached formula results cannot silently become your review baseline.
 
 ```sh
